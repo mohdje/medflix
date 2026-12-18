@@ -1,7 +1,6 @@
 ﻿using Medflix.Models.VideoPlayer;
 using Medflix.Services;
 using Medflix.Utils;
-using Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific;
 using System;
 using System.Collections.Generic;
 using System.Linq;

@@ -7,7 +7,7 @@
         <Label x:Name="Title" TextColor="White" FontAttributes="Bold" FontSize="18" Margin="0,0,0,10"/>
         <ScrollView Orientation="Horizontal" Padding="0,0,0,10">
             <HorizontalStackLayout Margin="0,0,10,0">
-                <HorizontalStackLayout x:Name="MediaList" VerticalOptions="FillAndExpand"/>
+                <HorizontalStackLayout x:Name="MediaList" VerticalOptions="Fill"/>
                 <ActivityIndicator 
                     x:Name="Spinner"
                     IsVisible="False" 

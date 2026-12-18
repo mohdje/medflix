@@ -4,8 +4,8 @@
              x:Class="Medflix.Views.AndroidTv.SearchPageView">
 
     <VerticalStackLayout
-      HorizontalOptions="FillAndExpand"
-      VerticalOptions="FillAndExpand">
+      HorizontalOptions="Fill"
+      VerticalOptions="Fill">
         <Entry 
          x:Name="SearchInput"
          WidthRequest="300"

@@ -16,7 +16,7 @@
                 <FlexLayout      
                   x:Name="MediaList" 
                   Wrap="Wrap"
-                  VerticalOptions="FillAndExpand"/> 
+                  VerticalOptions="Fill"/> 
             </ScrollView>
         </Grid>
       

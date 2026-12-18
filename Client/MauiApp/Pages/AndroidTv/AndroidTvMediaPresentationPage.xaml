@@ -74,7 +74,7 @@
             VerticalOptions="Fill"
             HorizontalOptions="Fill">
             <VerticalStackLayout
-                VerticalOptions="FillAndExpand"
+                VerticalOptions="Fill"
                 HorizontalOptions="Fill"
                 Padding="50, 50, 0, 50">
                 <Image

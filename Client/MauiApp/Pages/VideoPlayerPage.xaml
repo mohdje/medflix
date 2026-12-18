@@ -89,8 +89,8 @@
             MediaPlayerChanged="VideoView_MediaPlayerChanged"  
             HandlerChanged="VideoView_HandlerChanged"
             Opacity="0"
-            HorizontalOptions="FillAndExpand" 
-            VerticalOptions="FillAndExpand"/>
+            HorizontalOptions="Fill" 
+            VerticalOptions="Fill"/>
     </Grid>
 
 </ContentPage>

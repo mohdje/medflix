@@ -135,13 +135,12 @@ namespace Medflix.Controls.VideoPlayer
             SubtitlesButton.IsVisible = visible;
         }
 
-        public void Show()
+        public async void Show()
         {
             if (IsShown)
                 return;
 
-            var fadeInAnimation = new Animation(v => Opacity = v, start: 0, end: 1, Easing.CubicOut);
-            fadeInAnimation.Commit(this, nameof(fadeInAnimation));
+            await this.FadeToAsync(1, 250, Easing.CubicOut);
 
             PlayPauseButton.IsEnabled = true;
             SubtitlesButton.IsEnabled = true;
@@ -151,10 +150,9 @@ namespace Medflix.Controls.VideoPlayer
             OnVisibilityChanged?.Invoke(this, true);
         }
 
-        public void Hide()
+        public async void Hide()
         {
-            var fadeOutAnimation = new Animation(v => Opacity = v, start: 1, end: 0, Easing.CubicOut);
-            fadeOutAnimation.Commit(this, nameof(fadeOutAnimation));
+            await this.FadeToAsync(0, 250, Easing.CubicOut);
 
             PlayPauseButton.IsEnabled = false;
             SubtitlesButton.IsEnabled = false;

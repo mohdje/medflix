@@ -9,6 +9,8 @@ namespace Medflix
 {
     public partial class App : Application
     {
+        private Window? _mainWindow;
+
         public App()
         {
             Microsoft.Maui.Handlers.WebViewHandler.Mapper.AppendToMapping("MedflixCustomization", (handler, view) =>
@@ -24,22 +26,25 @@ namespace Medflix
             });
 
             this.UserAppTheme = AppTheme.Light;
-
             InitializeComponent();
+        }
 
+        protected override Window CreateWindow(IActivationState? activationState)
+        {
             var startingPage = new StartingPage();
             startingPage.OnReady += (s, e) =>
             {
                 MainThread.BeginInvokeOnMainThread(() =>
                 {
                     if (DeviceInfo.Current.Idiom == DeviceIdiom.TV)
-                        MainPage = new NavigationPage(new AndroidTvMainPage());
+                        _mainWindow!.Page = new NavigationPage(new AndroidTvMainPage());
                     else
-                        MainPage = new NavigationPage(new MainPage());
+                        _mainWindow!.Page = new NavigationPage(new MainPage());
                 });
             };
 
-            MainPage = startingPage;
+            _mainWindow = new Window(startingPage);
+            return _mainWindow;
         }
     }
 }

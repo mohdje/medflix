@@ -6,8 +6,8 @@
     <ScrollView VerticalOptions="Fill" HorizontalOptions="Fill">
         <VerticalStackLayout
           x:Name="HomeContent"
-          HorizontalOptions="FillAndExpand"
-          VerticalOptions="FillAndExpand">
+          HorizontalOptions="Fill"
+          VerticalOptions="Fill">
             <ActivityIndicator 
                   x:Name="Spinner" 
                   WidthRequest="100"

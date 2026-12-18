@@ -9,7 +9,7 @@ namespace Medflix.Controls.VideoPlayer
         public event EventHandler<long> OnNavigationStart;
         public event EventHandler<double> OnNavigationEnd;
 
-        public bool IsEnabled
+        public new bool IsEnabled
         {
             get
             {
@@ -21,7 +21,7 @@ namespace Medflix.Controls.VideoPlayer
             }
         }
 
-        Frame ProgressBar;
+        Border ProgressBar;
         Grid ProgressBarContainer;
         Button HiddenButton;
         Border Border;
@@ -34,13 +34,15 @@ namespace Medflix.Controls.VideoPlayer
         DateTime LastNavigationDateTime;
         public VideoTimeBar()
         {
-            ProgressBar = new Frame
+            ProgressBar = new Border
             {
                 VerticalOptions = LayoutOptions.Fill,
                 HorizontalOptions = LayoutOptions.Start,
                 WidthRequest = 0,
                 BackgroundColor = Brush.Red.Color,
-                BorderColor = Brush.Transparent.Color,
+                Stroke = Brush.Transparent.Color,
+                StrokeThickness = 0,
+                StrokeShape = new RoundRectangle { CornerRadius = 8 },
                 ZIndex = 2,
             };
 
@@ -52,12 +54,14 @@ namespace Medflix.Controls.VideoPlayer
                 Children =
                 {
                     ProgressBar,
-                    new Frame
+                    new Border
                     {
                         HorizontalOptions = LayoutOptions.Fill,
                         VerticalOptions = LayoutOptions.Fill,
                         BackgroundColor = Brush.Gray.Color.WithAlpha(0.5f),
-                        BorderColor = Brush.Transparent.Color,
+                        Stroke = Brush.Transparent.Color,
+                        StrokeThickness = 0,
+                        StrokeShape = new RoundRectangle { CornerRadius = 8 },
                         ZIndex = 1,
                     }
                 }
