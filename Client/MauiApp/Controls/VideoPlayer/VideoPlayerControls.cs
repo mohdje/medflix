@@ -75,6 +75,8 @@ namespace Medflix.Controls.VideoPlayer
                 OnTimeBarStartNavigating?.Invoke(s, EventArgs.Empty);
             };
 
+            TimeBar.OnNavigationPreview += (s, timeInMs) => VideoTimeIndicator.Update(timeInMs);
+
             TimeBar.OnNavigationEnd += (s, percentage) => OnTimeBarNavigated?.Invoke(s, percentage);
 
             VideoTimeIndicator = new VideoTimeIndicator();
