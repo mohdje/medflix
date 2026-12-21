@@ -271,6 +271,24 @@ GET {{baseUrl}}/Series/episodes/1399/1
 Accept: application/json
 
 ###############################################################################
+### ERROR LOGS CONTROLLER TESTS
+###############################################################################
+
+### Test 57: Get Error Logs
+### GET /ErrorLogs
+GET {{baseUrl}}/ErrorLogs
+Accept: application/json
+
+### DELETE /ErrorLogs
+DELETE {{baseUrl}}/ErrorLogs
+Accept: application/json
+
+### Test 58: Trigger Test Endpoint
+### GET /test
+GET {{baseUrl}}/test
+Accept: application/json
+
+###############################################################################
 ### MEDIA SOURCE CONTROLLER TESTS
 ###############################################################################
 
@@ -308,4 +326,13 @@ Accept: application/json
 ### - year: Release year (only for movies)
 ### - seasonNumber: Season number (only for series)
 ### - episodeNumber: Episode number (only for series)
+
+###############################################################################
+### VIDEO MANAGEMENT CONTROLLER TESTS
+###############################################################################
+
+### Test 61: Get Available Videos
+### GET /videos
+GET {{baseUrl}}/videos
+Accept: application/json
 
