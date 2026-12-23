@@ -7,6 +7,8 @@ using WebHostStreaming.Providers;
 using WebHostStreaming.Models;
 using System.Net;
 using MedflixAPI.Services.Content.Dtos;
+using WebHostStreaming.Helpers;
+using WebHostStreaming.Extensions;
 
 namespace WebHostStreaming.Controllers
 {
@@ -18,72 +20,113 @@ namespace WebHostStreaming.Controllers
         IWatchedSeriesProvider watchedSeriesProvider;
         IBookmarkedSeriesProvider bookmarkedSeriesProvider;
         IRecommandationsProvider recommandationsProvider;
+        ICacheProvider<ContentDto> mediaDetailsCache;
+        ICacheProvider<IEnumerable<LiteContentDto>> seriesListsCache;
+        ICacheProvider<IEnumerable<Genre>> genresCache;
+        ICacheProvider<IEnumerable<Platform>> platformsCache;
         public SeriesController(
             ISearchersProvider searchersProvider,
             IWatchedSeriesProvider watchedSeriesProvider,
             IBookmarkedSeriesProvider bookmarkedSeriesProvider,
-             IRecommandationsProvider recommandationsProvider)
+            IRecommandationsProvider recommandationsProvider,
+            ICacheProvider<ContentDto> mediaDetailsCache,
+            ICacheProvider<IEnumerable<LiteContentDto>> seriesListsCache,
+            ICacheProvider<IEnumerable<Genre>> genresCache,
+            ICacheProvider<IEnumerable<Platform>> platformsCache)
         {
             this.searchersProvider = searchersProvider;
             this.watchedSeriesProvider = watchedSeriesProvider;
             this.bookmarkedSeriesProvider = bookmarkedSeriesProvider;
             this.recommandationsProvider = recommandationsProvider;
+            this.mediaDetailsCache = mediaDetailsCache;
+            this.seriesListsCache = seriesListsCache;
+            this.genresCache = genresCache;
+            this.platformsCache = platformsCache;
         }
 
         [HttpGet("genres")]
         public async Task<IEnumerable<Genre>> GetSeriesGenres()
         {
-            return await searchersProvider.SeriesSearcher.GetSerieGenresAsync();
+            return await genresCache.GetOrAddAsync(
+                MediaListsCache.Series.Genres,
+                CacheEntryLifeTime.Long,
+                searchersProvider.SeriesSearcher.GetSerieGenresAsync);
         }
 
         [HttpGet("platforms")]
         public async Task<IEnumerable<Platform>> GetSeriesPlatforms()
         {
-            return await searchersProvider.SeriesSearcher.GetSeriePlatformsAsync();
+            return await platformsCache.GetOrAddAsync(
+                MediaListsCache.Series.Platforms,
+                CacheEntryLifeTime.Long,
+                searchersProvider.SeriesSearcher.GetSeriePlatformsAsync);
         }
 
         [HttpGet("mediasoftoday")]
         public async Task<IEnumerable<LiteContentDto>> GetSeriesOfToday()
         {
-            var series = await searchersProvider.SeriesSearcher.GetSeriesOfTodayAsync();
-
-            return series.Where(m => !string.IsNullOrEmpty(m.LogoImageUrl)).Take(5);
+            return await seriesListsCache.GetOrAddAsync(
+                MediaListsCache.Series.MediaOfToday,
+                CacheEntryLifeTime.Short,
+                async () =>
+                {
+                    var series = await searchersProvider.SeriesSearcher.GetSeriesOfTodayAsync();
+                    return series.Where(m => !string.IsNullOrEmpty(m.LogoImageUrl)).Take(5);
+                });
         }
 
         [HttpGet("netflix")]
         public async Task<IEnumerable<LiteContentDto>> GetPopularNetflixSeries()
         {
-            return await searchersProvider.SeriesSearcher.GetPopularNetflixSeriesAsync();
+            return await seriesListsCache.GetOrAddAsync(
+                MediaListsCache.Series.Netflix,
+                CacheEntryLifeTime.Medium,
+                searchersProvider.SeriesSearcher.GetPopularNetflixSeriesAsync);
         }
 
         [HttpGet("disneyplus")]
         public async Task<IEnumerable<LiteContentDto>> GetPopularDisneyPlusSeries()
         {
-            return await searchersProvider.SeriesSearcher.GetPopularDisneyPlusSeriesAsync();
+            return await seriesListsCache.GetOrAddAsync(
+                MediaListsCache.Series.DisneyPlus,
+                CacheEntryLifeTime.Medium,
+                searchersProvider.SeriesSearcher.GetPopularDisneyPlusSeriesAsync);
         }
 
         [HttpGet("amazonprime")]
         public async Task<IEnumerable<LiteContentDto>> GetPopularAmazonPrimeSeries()
         {
-            return await searchersProvider.SeriesSearcher.GetPopularAmazonPrimeSeriesAsync();
+            return await seriesListsCache.GetOrAddAsync(
+                MediaListsCache.Series.AmazonPrime,
+                CacheEntryLifeTime.Medium,
+                searchersProvider.SeriesSearcher.GetPopularAmazonPrimeSeriesAsync);
         }
 
         [HttpGet("appletv")]
         public async Task<IEnumerable<LiteContentDto>> GetPopularAppleTvSeries()
         {
-            return await searchersProvider.SeriesSearcher.GetPopularAppleTvSeriesAsync();
+            return await seriesListsCache.GetOrAddAsync(
+                MediaListsCache.Series.AppleTv,
+                CacheEntryLifeTime.Medium,
+                searchersProvider.SeriesSearcher.GetPopularAppleTvSeriesAsync);
         }
 
         [HttpGet("popular")]
         public async Task<IEnumerable<LiteContentDto>> GetPopularSeries()
         {
-            return await searchersProvider.SeriesSearcher.GetPopularSeriesAsync();
+            return await seriesListsCache.GetOrAddAsync(
+                MediaListsCache.Series.Popular,
+                CacheEntryLifeTime.Medium,
+                searchersProvider.SeriesSearcher.GetPopularSeriesAsync);
         }
 
         [HttpGet("similar/{id}")]
         public async Task<IEnumerable<LiteContentDto>> GetSimilarSeries(string id)
         {
-            return await searchersProvider.SeriesSearcher.GetSimilarSeriesAsync(id);
+            return await seriesListsCache.GetOrAddAsync(
+                MediaListsCache.Series.Similar(id),
+                CacheEntryLifeTime.Long,
+                () => searchersProvider.SeriesSearcher.GetSimilarSeriesAsync(id));
         }
 
         [HttpGet("recommandations")]
@@ -95,31 +138,46 @@ namespace WebHostStreaming.Controllers
         [HttpGet("genre/{genreId}")]
         public async Task<IEnumerable<LiteContentDto>> GetPopularSeriesByGenre(int genreId)
         {
-            return await searchersProvider.SeriesSearcher.GetPopularSeriesByGenreAsync(genreId);
+            return await seriesListsCache.GetOrAddAsync(
+                MediaListsCache.Series.Genre(genreId),
+                CacheEntryLifeTime.Short,
+                () => searchersProvider.SeriesSearcher.GetPopularSeriesByGenreAsync(genreId));
         }
 
         [HttpGet("genre/{genreId}/{page}")]
         public async Task<IEnumerable<LiteContentDto>> GetSeriesByGenre(int genreId, int page)
         {
-            return await searchersProvider.SeriesSearcher.GetSeriesByGenreAsync(genreId, page);
+            return await seriesListsCache.GetOrAddAsync(
+                MediaListsCache.Series.Genre(genreId, page),
+                CacheEntryLifeTime.Medium,
+                () => searchersProvider.SeriesSearcher.GetSeriesByGenreAsync(genreId, page));
         }
 
         [HttpGet("platform/{platformId}/{page}")]
         public async Task<IEnumerable<LiteContentDto>> GetSeriesByPlatform(int platformId, int page)
         {
-            return await searchersProvider.SeriesSearcher.GetSeriesByPlatformAsync(platformId, page);
+            return await seriesListsCache.GetOrAddAsync(
+                MediaListsCache.Series.Platform(platformId, page),
+                CacheEntryLifeTime.Medium,
+                () => searchersProvider.SeriesSearcher.GetSeriesByPlatformAsync(platformId, page));
         }
 
         [HttpGet("search")]
         public async Task<IEnumerable<LiteContentDto>> SearchSeries([FromQuery(Name = "t")] string text)
         {
-            return await searchersProvider.SeriesSearcher.SearchSeriesAsync(text);
+            return await seriesListsCache.GetOrAddAsync(
+                MediaListsCache.Series.Search(text),
+                CacheEntryLifeTime.Short,
+                () => searchersProvider.SeriesSearcher.SearchSeriesAsync(text));
         }
 
         [HttpGet("details/{id}")]
         public async Task<ContentDto> GetSerieDetails(string id)
         {
-            return await searchersProvider.SeriesSearcher.GetSerieDetailsAsync(id);
+            return await mediaDetailsCache.GetOrAddAsync(
+                MediaListsCache.Series.Details(id),
+                CacheEntryLifeTime.Short,
+                () => searchersProvider.SeriesSearcher.GetSerieDetailsAsync(id));
         }
 
         [HttpGet("watchedmedia")]

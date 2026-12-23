@@ -99,17 +99,13 @@ namespace WebHostStreaming.Controllers
 
         private async Task<MediaVideosDto> BuildMediaVideosDto(string mediaId, bool isSerie)
         {
-            ContentDto mediaInfo = mediaInfoCacheProvider.GetFromCache(mediaId);
-            if (mediaInfo == null)
+            ContentDto mediaInfo = await mediaInfoCacheProvider.GetOrAddAsync(mediaId, CacheEntryLifeTime.Long, async () =>
             {
                 if (isSerie)
-                    mediaInfo = await searchersProvider.SeriesSearcher.GetSerieDetailsAsync(mediaId);
+                    return await searchersProvider.SeriesSearcher.GetSerieDetailsAsync(mediaId);
                 else
-                    mediaInfo = await searchersProvider.MovieSearcher.GetMovieDetailsAsync(mediaId);
-
-                if (mediaInfo != null)
-                    mediaInfoCacheProvider.AddToCache(mediaId, mediaInfo);
-            }
+                    return await searchersProvider.MovieSearcher.GetMovieDetailsAsync(mediaId);
+            });
 
             return new MediaVideosDto
             (

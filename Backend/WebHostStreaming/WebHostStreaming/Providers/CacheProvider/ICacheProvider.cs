@@ -1,9 +1,12 @@
+using System;
+using System.Threading.Tasks;
+using WebHostStreaming.Models;
+
 namespace WebHostStreaming.Providers
 {
     public interface ICacheProvider<T>
     {
-        void AddToCache(string key, T value);
-        T GetFromCache(string key);
+        Task<T> GetOrAddAsync(string key, CacheEntryLifeTime lifeTime, Func<Task<T>> getValueAsync);
         void RemoveFromCache(string key);
     }
 }
