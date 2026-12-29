@@ -11,7 +11,7 @@ using System.Diagnostics;
 
 namespace Medflix
 {
-   
+
     [Activity(Theme = "@style/Maui.SplashTheme", MainLauncher = true, Exported = true, LaunchMode = LaunchMode.SingleTop, ConfigurationChanges = ConfigChanges.ScreenSize | ConfigChanges.Orientation | ConfigChanges.UiMode | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize | ConfigChanges.Density)]
 
     [IntentFilter(new[] { "android.intent.action.MAIN" }, Categories = new[] { "android.intent.category.LEANBACK_LAUNCHER", "android.intent.category.LAUNCHER" })]
@@ -29,29 +29,33 @@ namespace Medflix
             RemoteCommandActionNotifier.Instance.NotifyRemoteCommandButtonPressed();
             return base.OnTouchEvent(e);
         }
-        public override bool OnKeyDown([GeneratedEnum] Keycode keyCode, KeyEvent e)
-        {
 
-            if (keyCode == Keycode.Back && RemoteCommandActionNotifier.Instance.PreventBackButton) 
+        public override bool DispatchKeyEvent(KeyEvent? e)
+        {
+            if (e?.Action == KeyEventActions.Down)
             {
-                RemoteCommandActionNotifier.Instance.NotifyRemoteCommandBackButtonPressed();
-                return true;
+                if (e?.KeyCode == Keycode.Back && RemoteCommandActionNotifier.Instance.PreventBackButton)
+                {
+                    RemoteCommandActionNotifier.Instance.NotifyRemoteCommandBackButtonPressed();
+                    return true;
+                }
+                else if (e?.KeyCode == Keycode.DpadLeft && RemoteCommandActionNotifier.Instance.PreventLeftButton)
+                {
+                    RemoteCommandActionNotifier.Instance.NotifyRemoteCommandLeftButtonPressed();
+                    return true;
+                }
+                else if (e?.KeyCode == Keycode.DpadRight && RemoteCommandActionNotifier.Instance.PreventRightButton)
+                {
+                    RemoteCommandActionNotifier.Instance.NotifyRemoteCommandRightButtonPressed();
+                    return true;
+                }
+                else
+                {
+                    RemoteCommandActionNotifier.Instance.NotifyRemoteCommandButtonPressed();
+                }
             }
-            else if (keyCode == Keycode.DpadLeft && RemoteCommandActionNotifier.Instance.PreventLeftButton)
-            {
-                RemoteCommandActionNotifier.Instance.NotifyRemoteCommandLeftButtonPressed();
-                return true;
-            }
-            else if (keyCode == Keycode.DpadRight && RemoteCommandActionNotifier.Instance.PreventRightButton)
-            {
-                RemoteCommandActionNotifier.Instance.NotifyRemoteCommandRightButtonPressed();
-                return true;
-            }
-            else
-            {
-                RemoteCommandActionNotifier.Instance.NotifyRemoteCommandButtonPressed();
-            }
-            return base.OnKeyDown(keyCode, e);
+
+            return base.DispatchKeyEvent(e);
         }
     }
 }
