@@ -41,7 +41,9 @@ namespace Medflix.Controls.AndroidTv
             {
                 WidthRequest = 30,
                 HeightRequest = 30,
-                Padding = new Thickness(5),
+                MinimumHeightRequest = 30,
+                MinimumWidthRequest = 30,
+                Padding = new Thickness(15),
                 Margin = new Thickness(0, 0, 0, 5),
                 CornerRadius = 100
             };
