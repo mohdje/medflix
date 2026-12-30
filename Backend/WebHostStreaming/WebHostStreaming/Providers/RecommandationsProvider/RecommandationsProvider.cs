@@ -38,6 +38,7 @@ namespace WebHostStreaming.Providers
 
             return similarMedias.SelectMany(m => m)
                 .Where(m => !watchedMedias.Any(wm => wm.Media.Id == m.Id))
+                .DistinctBy(m => m.Id)
                 .OrderByDescending(m => m.Rating)
                 .Take(15);
         }
