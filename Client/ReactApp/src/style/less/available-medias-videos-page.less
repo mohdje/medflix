@@ -10,6 +10,21 @@
         margin: @large-space 0 @medium-space;
     }
 
+    .back-to-top-button {
+        position: fixed;
+        right: @large-space;
+        bottom: @large-space;
+        z-index: @z-index-fourth-layer;
+
+        img {
+            transform: rotate(90deg);
+        }
+
+        &.above-bottom-bar {
+            bottom: calc(8% + @normal-space);
+        }
+    }
+
     .bottom-bar-actions {
         position: fixed;
         bottom: 0;

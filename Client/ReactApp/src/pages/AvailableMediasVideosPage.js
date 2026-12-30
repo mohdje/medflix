@@ -5,6 +5,7 @@ import CircularProgressBar from "../components/common/CircularProgressBar";
 import ModalLoadingMessage from "../components/modal/ModalLoadingMessage";
 import ModalAddMediaVideoFile from "../components/modal/ModalAddMediaVideoFile";
 
+import BackIcon from "../assets/back.svg";
 import { getAvailableMediasVideos, deleteMediasVideos, uploadMediasVideos } from "../services/api/mediaVideosManagementApi";
 import { useToast } from "../helpers/customHooks";
 import { formatFileSize } from "../helpers/formatHelper";
@@ -15,14 +16,25 @@ import { useEffect, useRef, useMemo, useState } from "react";
 
 function AvailableMediasVideosPage() {
     const availableMediasVideos = useRef([]);
+    const pageRef = useRef(null);
     const [isLoading, setIsLoading] = useState(false);
     const [selectedVideosIds, setSelectedVideosIds] = useState([]);
     const [showLoadingModal, setShowLoadingModal] = useState(false);
     const [loadingMessage, setLoadingMessage] = useState('');
     const [showAddMediaModal, setShowAddMediaModal] = useState(false);
+    const [isScrolled, setIsScrolled] = useState(false);
     const [filterType, setFilterType] = useState(0);
     const [videosListKey, setVideosListKey] = useState(0);
     const showToast = useToast();
+
+    useEffect(() => {
+        const scrollContainer = pageRef.current.parentElement;
+        const updateScrollPosition = () => setIsScrolled(scrollContainer.scrollTop > 0);
+        updateScrollPosition();
+        scrollContainer.addEventListener("scroll", updateScrollPosition);
+
+        return () => scrollContainer.removeEventListener("scroll", updateScrollPosition);
+    }, []);
 
     useEffect(() => {
         loadAvailableMediasVideos();
@@ -64,6 +76,7 @@ function AvailableMediasVideosPage() {
     }, [filteredMediasVideos]);
 
     const selectedVideosTotalSize = filteredMediasVideos.flatMap((media) => media.videos).filter(v => selectedVideosIds.includes(v.id)).reduce((acc, video) => acc + video.bytesLength, 0);
+    const isBottomBarVisible = selectedVideosIds.length > 0;
 
     const loadAvailableMediasVideos = async () => {
         setIsLoading(true);
@@ -118,7 +131,7 @@ function AvailableMediasVideosPage() {
     }
 
     return (
-        <div className="available-medias-videos-page">
+        <div ref={pageRef} className="available-medias-videos-page">
             <h1>Available Medias Videos</h1>
             {!isLoading && (
                 <>
@@ -141,9 +154,20 @@ function AvailableMediasVideosPage() {
                 </>
             )}
             <CircularProgressBar visible={isLoading} size="large" />
-            <BottomBarActions visible={selectedVideosIds.length > 0} selectedVideosLength={selectedVideosIds.length} selectedVideosTotalSize={selectedVideosTotalSize} onDeleteClick={handleDeleteClick} onCancelClick={handleCancelClick} />
+            <BottomBarActions visible={isBottomBarVisible} selectedVideosLength={selectedVideosIds.length} selectedVideosTotalSize={selectedVideosTotalSize} onDeleteClick={handleDeleteClick} onCancelClick={handleCancelClick} />
             <ModalLoadingMessage visible={showLoadingModal} loadingMessage={loadingMessage} />
             <ModalAddMediaVideoFile visible={showAddMediaModal} onCloseClick={() => setShowAddMediaModal(false)} onUploadFileClick={handleUploadFileClick} />
+            {isScrolled && (
+                <Button
+                    imgSrc={BackIcon}
+                    imgAlt=""
+                    ariaLabel="Back to top"
+                    className={`back-to-top-button ${isBottomBarVisible ? "above-bottom-bar" : ""}`}
+                    color="red"
+                    rounded
+                    onClick={() => pageRef.current.parentElement.scrollTo({ top: 0, behavior: "smooth" })}
+                />
+            )}
         </div>
     );
 }
